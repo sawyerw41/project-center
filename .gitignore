@@ -1,0 +1,27 @@
+# secrets (none are needed: the GitHub client ID is public, and sign-ins are kept outside the repo)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# scratch, logs, archives, backups
+_scratch/
+*.log
+*.zip
+*.bak
+.DS_Store
+Thumbs.db

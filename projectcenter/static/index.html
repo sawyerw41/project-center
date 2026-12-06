@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<!-- Project Center. Copyright (c) 2026 Sawyer Wright. MIT License, see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D2733'/%3E%3Ccircle cx='9' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='23' cy='16' r='4' fill='none' stroke='%232B59E0' stroke-width='2.5'/%3E%3Cpath d='M13 16h6' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<script>
+try { if (localStorage.getItem("pc-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+</script>
+<style>
+:root{
+  --head:"Bahnschrift","DIN Alternate","DIN Next","Barlow","Arial Narrow",system-ui,sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --r:10px;
+  /* dark (the default) */
+  color-scheme:dark;
+  --paper:#0F1620; --panel:#16202C; --ink:#E6ECF2; --muted:#93A1B0; --faint:#5F6E7E; --line:#253242;
+  --blue:#3D6EF0; --blue-hover:#5582F5; --link:#8FB0FF; --blue-soft:#1C2B4A;
+  --amber:#E8B44C; --amber-soft:#3A2E12; --warn-ink:#F3CF85;
+  --violet:#B39BFF; --violet-soft:#2B2447;
+  --teal:#4FD1C0; --teal-soft:#123532;
+  --red:#FF8A70; --red-soft:#3D1D17; --bad-ink:#FFB4A3;
+  --green:#6FD39A; --good-bg:#14301F; --good-ink:#8FE0AE;
+  --bar:#0A1018; --bar-field:#1A2533; --bar-line:#2A3848; --bar-text:#E6ECF2; --bar-muted:#93A1B0;
+  --hover:#1E2A38; --subtle:#121B25; --row-hover:#1A2532;
+  --strong:#2A3B52; --on-strong:#FFFFFF; --on-strong-muted:#B8C4D2;
+  --shadow:rgba(0,0,0,.5); --scrim:rgba(5,9,14,.62); --toast:#2A3B52;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --paper:#E8ECF0; --panel:#FFFFFF; --ink:#1D2733; --muted:#5E6B78; --faint:#98A3AE; --line:#D3DAE1;
+  --blue:#2B59E0; --blue-hover:#2149C4; --link:#2B59E0; --blue-soft:#E4EBFC;
+  --amber:#B87A00; --amber-soft:#FBF0D6; --warn-ink:#6B4A00;
+  --violet:#7348D0; --violet-soft:#EEE7FB;
+  --teal:#0B7F74; --teal-soft:#DDF2EF;
+  --red:#C23B1C; --red-soft:#FBE4DE; --bad-ink:#8A2A13;
+  --green:#2E7D4A; --good-bg:#E3F2E8; --good-ink:#1F5C35;
+  --bar:#1D2733; --bar-field:#2C3846; --bar-line:#3A4757; --bar-text:#FFFFFF; --bar-muted:#C9D3DD;
+  --hover:#DCE2E8; --subtle:#F5F7F9; --row-hover:#F7F9FB;
+  --strong:#1D2733; --on-strong:#FFFFFF; --on-strong-muted:#C9D3DD;
+  --shadow:rgba(29,39,51,.18); --scrim:rgba(29,39,51,.42); --toast:#1D2733;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:6px}
+a{color:var(--link)}
+.hidden{display:none!important}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.01em;margin:0}
+
+/* buttons */
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;
+  padding:7px 14px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-hover);border-color:var(--blue-hover)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.quiet:hover{background:var(--hover);color:var(--ink)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.small{padding:4px 10px;font-size:13.5px}
+
+/* top bar */
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--bar);color:var(--bar-text);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:19px;font-weight:600}
+.brand svg{flex:none}
+header .search{flex:1;max-width:420px;margin-left:24px}
+header input[type=search]{width:100%;background:var(--bar-field);border:1px solid var(--bar-line);color:var(--bar-text);border-radius:8px;padding:7px 12px}
+header input[type=search]::placeholder{color:var(--bar-muted)}
+header .spacer{flex:1}
+header .btn.quiet{color:var(--bar-muted)}
+header .btn.quiet:hover{background:var(--bar-field);color:var(--bar-text)}
+.who{display:flex;align-items:center;gap:8px;color:var(--bar-muted);font-size:14px}
+.who img{width:26px;height:26px;border-radius:50%;background:var(--bar-line)}
+.demo-bar{background:var(--violet-soft);color:var(--violet);border-bottom:1px solid var(--line);padding:7px 24px;font-size:14px}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 58px)}
+nav.rail{padding:22px 14px;border-right:1px solid var(--line)}
+.rail h3{font-size:13px;color:var(--muted);font-weight:600;margin:20px 10px 6px}
+.rail h3:first-child{margin-top:0}
+.rail button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:7px 10px;border-radius:7px;
+  cursor:pointer;text-align:left;color:var(--ink)}
+.rail button:hover{background:var(--hover)}
+.rail button[aria-pressed=true]{background:var(--strong);color:var(--on-strong)}
+.rail .n{font-family:var(--head);color:var(--muted)}
+.rail button[aria-pressed=true] .n{color:var(--on-strong-muted)}
+main{padding:22px 28px 60px;min-width:0}
+.headline{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.headline h1{font-size:28px}
+.headline p{margin:0;color:var(--muted)}
+.headline .spacer{flex:1}
+select.sort{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px}
+
+/* project rows */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.group{padding:10px 18px 6px;font-family:var(--head);font-size:14px;color:var(--muted);background:var(--subtle);border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px minmax(0,1.3fr) minmax(250px,1fr) 92px;gap:18px;align-items:center;
+  padding:13px 18px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--row-hover)}
+.row[aria-current=true]{background:var(--blue-soft)}
+.row.archived{opacity:.6}
+.pips{display:flex;gap:3px;align-items:flex-end;height:18px}
+.pips i{width:6px;border-radius:2px;background:var(--line)}
+.pips i:nth-child(1){height:6px}.pips i:nth-child(2){height:9px}.pips i:nth-child(3){height:12px}.pips i:nth-child(4){height:15px}.pips i:nth-child(5){height:18px}
+.pips i.on{background:var(--ink)}
+.pips.unset i{background:none;border:1px dashed var(--faint)}
+.name{font-weight:600;font-size:15.5px;display:flex;gap:8px;align-items:center;min-width:0}
+.name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:0 8px;white-space:nowrap}
+.next{color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.when{color:var(--muted);font-size:13px;text-align:right;font-family:var(--head)}
+.when.stale{color:var(--amber)}
+
+/* the sync line: this computer -> GitHub */
+.sync{display:flex;align-items:center;min-width:0}
+.sync .end{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ink)}
+.sync .end.gh{background:var(--panel);border:2.5px solid var(--ink)}
+.sync .end.gh.none{border-style:dashed;border-color:var(--faint)}
+.sync .track{flex:1;display:flex;align-items:center;gap:4px;min-width:0;position:relative;padding:0 4px}
+.sync .track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--ink);z-index:0}
+.sync.open .track::before{background:repeating-linear-gradient(90deg,var(--faint) 0 5px,transparent 5px 9px)}
+.sync.local .track::before{background:none}
+.chip{position:relative;z-index:1;font-size:12px;font-weight:600;border-radius:20px;padding:1px 9px;white-space:nowrap}
+.chip.changes{background:var(--amber-soft);color:var(--amber)}
+.chip.unpushed{background:var(--violet-soft);color:var(--violet)}
+.chip.behind{background:var(--teal-soft);color:var(--teal);margin-left:auto}
+.chip.nogit,.chip.missing,.chip.error,.chip.gone{background:var(--red-soft);color:var(--red)}
+.chip.ok{background:var(--panel);color:var(--green);margin:0 auto}
+.chip.plain{background:var(--panel);color:var(--muted);margin:0 auto}
+.sync .lbl{font-size:12px;color:var(--faint);margin-left:6px}
+
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);font-size:21px;margin-bottom:6px}
+
+/* GitHub-only list */
+.ghonly{margin-top:28px}
+.ghonly h2{font-size:19px;margin-bottom:4px}
+.ghonly > p{color:var(--muted);margin:0 0 12px}
+.ghrow{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line)}
+.ghrow:last-child{border-bottom:0}
+.ghrow b{font-weight:600}
+.ghrow .spacer{flex:1}
+
+/* detail drawer */
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);box-shadow:-18px 0 40px var(--shadow);border-left:1px solid var(--line);
+  transform:translateX(105%);transition:transform .22s ease;z-index:20;display:flex;flex-direction:column}
+aside.drawer.open{transform:none}
+.dhead{padding:20px 24px 14px;border-bottom:1px solid var(--line)}
+.dhead .top{display:flex;gap:10px;align-items:flex-start}
+.dhead input.title{flex:1;font-family:var(--head);font-size:24px;font-weight:600;border:1px solid transparent;border-radius:7px;padding:2px 6px;margin-left:-6px;background:none;min-width:0}
+.dhead input.title:hover,.dhead input.title:focus{border-color:var(--line)}
+.path{color:var(--muted);font-size:13px;word-break:break-all;margin-top:2px}
+.dbody{padding:6px 24px 40px;overflow:auto;flex:1}
+.sect{padding:16px 0;border-bottom:1px solid var(--line)}
+.sect:last-child{border-bottom:0}
+.sect h3{font-size:15px;margin-bottom:10px}
+.state{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.state .line{display:flex;gap:10px;align-items:baseline}
+.state .line b{font-family:var(--head);font-weight:600;min-width:28px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.field{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.field label{color:var(--muted);font-size:14px}
+.field select,.field input,textarea{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);width:100%}
+textarea{resize:vertical;min-height:64px}
+.prio{display:flex;gap:4px}
+.field .seg{justify-self:start}
+.prio button{width:34px;height:30px;border:1px solid var(--line);background:var(--panel);border-radius:7px;cursor:pointer;font-family:var(--head)}
+.prio button[aria-pressed=true]{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--strong);color:var(--on-strong)}
+.tasks{list-style:none;margin:0 0 10px;padding:0}
+.tasks li{display:flex;gap:10px;align-items:center;padding:6px 0}
+.tasks li input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
+.tasks li span{flex:1}
+.tasks li.done span{color:var(--faint);text-decoration:line-through}
+.tasks .issue{font-size:12.5px;color:var(--muted);font-family:var(--head)}
+.tasks .x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:18px;line-height:1}
+.tasks .x:hover{color:var(--red)}
+.addtask{display:flex;gap:8px}
+.addtask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+
+/* dialogs */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.dialog{background:var(--panel);border-radius:14px;width:min(540px,100%);max-height:90vh;overflow:auto;padding:24px 26px;box-shadow:0 24px 60px var(--shadow);border:1px solid var(--line)}
+.dialog h2{font-size:22px;margin-bottom:6px}
+.dialog > p{color:var(--muted);margin:0 0 16px}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.check{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px}
+.check.good{background:var(--good-bg);color:var(--good-ink)}
+.check.bad{background:var(--red-soft);color:var(--bad-ink)}
+.check ul{margin:8px 0 0;padding-left:18px}
+.check li{margin:3px 0}
+.files{max-height:150px;overflow:auto;font-size:13px;color:var(--muted);background:var(--subtle);border-radius:8px;padding:8px 12px;margin-top:8px}
+.code{font-family:var(--head);font-size:40px;letter-spacing:.12em;text-align:center;padding:16px;border:2px dashed var(--line);border-radius:12px;margin:14px 0;user-select:all}
+.spinner{width:16px;height:16px;border:2.5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* setup */
+.setup{max-width:640px;margin:48px auto;padding:0 20px}
+.setup h1{font-size:34px;margin-bottom:6px}
+.setup > p{color:var(--muted);font-size:16.5px;margin:0 0 28px;max-width:60ch}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px;display:grid;grid-template-columns:38px 1fr;gap:14px}
+.step .num{width:32px;height:32px;border-radius:50%;background:var(--strong);color:var(--on-strong);font-family:var(--head);display:flex;align-items:center;justify-content:center;font-weight:600}
+.step.done .num{background:var(--good-bg);color:var(--good-ink)}
+.step.later{opacity:.55}
+.step h2{font-size:19px;margin-bottom:4px}
+.step p{margin:0 0 12px;color:var(--muted)}
+.roots label{display:flex;gap:10px;align-items:center;padding:6px 0;word-break:break-all}
+.roots input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);flex:none}
+.addroot{display:flex;gap:8px;margin-top:8px}
+.addroot input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--toast);color:var(--on-strong);border:1px solid var(--line);padding:11px 18px;border-radius:10px;
+  z-index:40;max-width:min(640px,92vw);box-shadow:0 10px 30px var(--shadow)}
+.toast.bad{background:var(--red-soft);color:var(--bad-ink)}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  nav.rail{border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:10px 12px}
+  #views{display:flex;gap:4px}
+  .rail button{white-space:nowrap}
+  header{flex-wrap:wrap;gap:8px 10px;padding:10px 14px}
+  header .search{order:9;flex-basis:100%;max-width:none}
+  .who span{display:none}
+  main{padding:18px 14px 50px}
+  .rail h3,.rail .cats{display:none}
+  .rail button{width:auto;gap:8px}
+  .row{grid-template-columns:40px 1fr;gap:10px}
+  .row .sync{grid-column:2}
+  .row .when{display:none}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="16" r="5" fill="#fff"/><circle cx="23" cy="16" r="5" fill="none" stroke="#7FA2FF" stroke-width="3"/><path d="M14 16h4" stroke="#fff" stroke-width="3"/></svg>
+    <span>Project Center</span>
+  </div>
+  <div class="search"><input type="search" id="q" placeholder="Search projects" aria-label="Search projects"></div>
+  <div class="spacer"></div>
+  <button class="btn quiet" id="rescan" title="Check every folder and GitHub again">Refresh</button>
+  <button class="btn quiet" id="openSettings">Settings</button>
+  <button class="btn quiet" id="theme" aria-label="Switch to light theme">Light</button>
+  <div id="who"></div>
+</header>
+<div class="demo-bar hidden" id="demoBar">Demo mode: these projects and this GitHub account are made up. Every button works, and nothing leaves your computer.</div>
+
+<div id="setup" class="setup hidden"></div>
+
+<div class="app hidden" id="app">
+  <nav class="rail" aria-label="Filters">
+    <h3>Show</h3>
+    <div id="views"></div>
+    <h3 class="cats">Type</h3>
+    <div id="cats" class="cats"></div>
+  </nav>
+  <main>
+    <div class="headline">
+      <h1 id="viewTitle">Needs attention</h1>
+      <p id="viewSub"></p>
+      <div class="spacer"></div>
+      <label for="sort" style="color:var(--muted);font-size:14px">Sort by</label>
+      <select class="sort" id="sort">
+        <option value="priority">Priority</option>
+        <option value="recent">Last touched</option>
+        <option value="name">Name</option>
+      </select>
+    </div>
+    <div class="list" id="list"></div>
+    <section class="ghonly hidden" id="ghonly">
+      <h2>On GitHub, not on this computer</h2>
+      <p>Repos in your GitHub account with no matching folder here.</p>
+      <div class="list" id="ghlist"></div>
+    </section>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Project details" aria-hidden="true"></aside>
+<div id="modal"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const TOKEN = "__TOKEN__";
+let S = null;                    // the latest state from the server
+let view = "attention", cat = "", selected = null, setupDone = false, pollTimer = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function load() {
+  try {
+    const r = await fetch("/api/state", {cache: "no-store"});
+    S = await r.json();
+  } catch (e) { toast("Can't reach Project Center. Is it still running?", true); return; }
+  if (!S.ok) { toast(S.msg || "Something went wrong.", true); return; }
+  render();
+  clearTimeout(pollTimer);
+  const working = S.scanning || S.repos_busy || S.projects.some(p => p.busy);
+  pollTimer = setTimeout(load, working ? 1500 : 30000);
+}
+
+async function act(body, quiet) {
+  try {
+    const r = await fetch("/api/action", {method: "POST", headers: {"Content-Type": "application/json", "X-PC-Token": TOKEN},
+                                          body: JSON.stringify(body)});
+    const out = await r.json();
+    if (!quiet && out.msg) toast(out.msg, !out.ok);
+    return out;
+  } catch (e) { toast("Can't reach Project Center. Is it still running?", true); return {ok: false}; }
+}
+
+let toastT = null;
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg; t.className = "toast" + (bad ? " bad" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), bad ? 7000 : 4000);
+}
+
+function ago(ts) {
+  if (!ts) return "";
+  const d = (Date.now() / 1000 - ts) / 86400;
+  if (d < 1 / 24) return "just now";
+  if (d < 1) return Math.round(d * 24) + "h ago";
+  if (d < 45) return Math.round(d) + "d ago";
+  if (d < 600) return Math.round(d / 30) + "mo ago";
+  return Math.round(d / 365) + "y ago";
+}
+
+/* ---------------- top bar ---------------- */
+function renderWho() {
+  const w = $("who");
+  if (S.user) {
+    w.innerHTML = `<div class="who">${S.user.avatar ? `<img src="${esc(S.user.avatar)}&s=52" alt="">` : ""}<span>${esc(S.user.login)}</span>
+      <button class="btn quiet small" id="signout">Sign out</button></div>`;
+    $("signout").onclick = async () => { await act({op: "signout"}); load(); };
+  } else {
+    w.innerHTML = `<button class="btn primary small" id="signin">Sign in with GitHub</button>`;
+    $("signin").onclick = signIn;
+  }
+  $("demoBar").classList.toggle("hidden", !S.demo);
+}
+
+/* ---------------- first run ---------------- */
+function renderSetup() {
+  const picked = new Set(S.settings.roots);
+  const options = [...new Set([...S.settings.roots, ...S.suggested_roots])];
+  const haveRoots = S.settings.roots.length > 0;
+  $("setup").innerHTML = `
+    <h1>Every project, and where it stands</h1>
+    <p>Project Center lists the projects on this computer and shows which ones have work that isn't on GitHub yet.
+       It only reads your folders until you press a button, and it checks every file for passwords and keys before anything is uploaded.</p>
+    <div class="step ${haveRoots ? "done" : ""}">
+      <div class="num">1</div>
+      <div>
+        <h2>Choose your projects folders</h2>
+        <p>Each folder inside these becomes one project.</p>
+        <div class="roots" id="roots">
+          ${options.map(r => `<label><input type="checkbox" value="${esc(r)}" ${picked.has(r) ? "checked" : ""}> ${esc(r)}</label>`).join("")
+            || `<p>No usual code folders found. Type the full path to yours below.</p>`}
+        </div>
+        <div class="addroot"><input id="newroot" placeholder="Add another folder, like C:\\Users\\you\\code" aria-label="Folder path">
+          <button class="btn" id="addroot">Add</button></div>
+        <div style="margin-top:14px"><button class="btn primary" id="saveRoots">Use these folders</button></div>
+      </div>
+    </div>
+    <div class="step ${S.signed_in ? "done" : ""} ${haveRoots ? "" : "later"}">
+      <div class="num">2</div>
+      <div>
+        <h2>Connect GitHub</h2>
+        <p>Sign in so Project Center can compare your folders with your repos, publish new ones and keep tasks in sync with issues.
+           You can skip this and do it later.</p>
+        <div class="actions">
+          ${S.signed_in ? `<span>Signed in as <b>${esc(S.user.login)}</b>.</span>`
+            : `<button class="btn primary" id="setupSignin" ${haveRoots ? "" : "disabled"}>Sign in with GitHub</button>`}
+          <button class="btn" id="finish" ${haveRoots ? "" : "disabled"}>${S.signed_in ? "Show my projects" : "Skip for now"}</button>
+        </div>
+        ${S.sign_in_ready ? "" : `<p style="margin-top:12px;color:var(--amber)">Sign in isn't set up in this copy yet. See "Set up Sign in with GitHub" in README.md.</p>`}
+      </div>
+    </div>`;
+  $("addroot").onclick = () => {
+    const v = $("newroot").value.trim(); if (!v) return;
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" checked> <span></span>`;
+    l.querySelector("input").value = v; l.querySelector("span").textContent = v;
+    $("roots").appendChild(l); $("newroot").value = "";
+  };
+  $("newroot").onkeydown = (e) => { if (e.key === "Enter") $("addroot").click(); };
+  $("saveRoots").onclick = async () => {
+    const roots = [...$("roots").querySelectorAll("input:checked")].map(i => i.value);
+    if (!roots.length) return toast("Pick at least one folder.", true);
+    const r = await act({op: "settings", roots});
+    if (r.ok) load();
+  };
+  if ($("setupSignin")) $("setupSignin").onclick = signIn;
+  $("finish").onclick = () => { setupDone = true; try { localStorage.setItem("pc-setup", "1"); } catch (e) {} render(); };
+}
+
+/* ---------------- sign in (device flow) ---------------- */
+async function signIn() {
+  if (!S.sign_in_ready) return toast('Sign in isn\'t set up in this copy yet. See "Set up Sign in with GitHub" in README.md.', true);
+  const r = await act({op: "signin_start"}, true);
+  if (!r.ok) return toast(r.msg || "Couldn't start signing in.", true);
+  showModal(`<h2>Sign in with GitHub</h2>
+    <p>Enter this code on GitHub. Project Center will finish signing you in by itself.</p>
+    <div class="code" id="devcode">${esc(r.user_code)}</div>
+    <div class="actions" style="justify-content:center">
+      <a class="btn primary" href="${esc(r.verification_uri)}" target="_blank" rel="noopener" id="openGh">Copy code and open GitHub</a>
+    </div>
+    <p style="text-align:center;margin-top:16px;color:var(--muted)" id="signState"><span class="spinner"></span> Waiting for you to enter the code</p>
+    <div class="foot"><button class="btn" id="cancelSignin">Cancel</button></div>`);
+  $("openGh").onclick = () => { navigator.clipboard?.writeText(r.user_code).catch(() => {}); };
+  let live = true;
+  $("cancelSignin").onclick = () => { live = false; closeModal(); };
+  while (live) {
+    await new Promise(res => setTimeout(res, 2500));
+    if (!live) break;
+    const p = await act({op: "signin_poll"}, true);
+    if (p.state === "done") { live = false; closeModal(); toast(`Signed in as ${p.user ? p.user.login : "you"}.`); load(); }
+    else if (p.state === "denied") { live = false; $("signState").textContent = "Sign in was cancelled on GitHub."; }
+    else if (p.state === "expired") { live = false; $("signState").textContent = "The code expired. Close this and try again."; }
+    else if (p.state === "error" || p.ok === false) { live = false; $("signState").textContent = p.msg || "Sign in failed."; }
+  }
+}
+
+/* ---------------- main list ---------------- */
+const VIEWS = [
+  ["attention", "Needs attention", p => p.attention],
+  ["active", "Active", p => p.status === "active"],
+  ["all", "All projects", p => p.status !== "archived"],
+  ["nogit", "Not on GitHub", p => p.flags.some(f => f[0] === "nogit")],
+  ["stale", "Gone quiet", p => p.stale],
+  ["archived", "Archived", p => p.status === "archived"],
+];
+
+function counts() {
+  const c = {};
+  for (const [k, , f] of VIEWS) c[k] = S.projects.filter(f).length;
+  return c;
+}
+
+function syncLine(p) {
+  if (!p.scanned) return `<div class="sync open"><span class="end"></span><span class="track"><span class="chip plain">Checking</span></span><span class="end gh none"></span></div>`;
+  const chips = p.flags.filter(f => ["changes", "unpushed", "behind", "missing", "error", "gone"].includes(f[0]))
+    .map(f => `<span class="chip ${f[0]}">${esc(f[1])}</span>`).join("");
+  if (p.needs_repo === false && !p.git)
+    return `<div class="sync local" title="Kept on this computer only"><span class="end"></span><span class="track"><span class="chip plain">Local only</span></span></div>`;
+  const notOn = p.flags.find(f => f[0] === "nogit");
+  if (notOn)
+    return `<div class="sync open" title="${esc(notOn[1])}"><span class="end"></span><span class="track">${chips}<span class="chip nogit" style="margin-left:auto">${esc(notOn[1])}</span></span><span class="end gh none"></span></div>`;
+  return `<div class="sync"><span class="end" title="This computer"></span><span class="track">${chips || `<span class="chip ok">In sync</span>`}</span><span class="end gh" title="GitHub"></span></div>`;
+}
+
+function pips(n) {
+  return `<div class="pips ${n ? "" : "unset"}" title="${n ? "Priority " + n + " of 5" : "No priority set"}">${[1,2,3,4,5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase();
+  const f = VIEWS.find(v => v[0] === view)[2];
+  let ps = S.projects.filter(f);
+  if (cat) ps = ps.filter(p => (p.category || "Uncategorized") === cat);
+  if (q) ps = ps.filter(p => (p.name + " " + p.next + " " + p.category + " " + p.repo).toLowerCase().includes(q));
+  const s = $("sort").value;
+  ps.sort((a, b) => s === "name" ? a.name.localeCompare(b.name)
+    : s === "recent" ? (b.touched || 0) - (a.touched || 0)
+    : ((b.priority || 0) - (a.priority || 0)) || ((b.touched || 0) - (a.touched || 0)));
+  return ps;
+}
+
+function renderRail() {
+  const c = counts();
+  $("views").innerHTML = VIEWS.map(([k, label]) =>
+    `<button aria-pressed="${view === k && !cat}" data-v="${k}"><span>${label}</span><span class="n">${c[k]}</span></button>`).join("");
+  const cats = {};
+  S.projects.filter(p => p.status !== "archived").forEach(p => { const k = p.category || "Uncategorized"; cats[k] = (cats[k] || 0) + 1; });
+  $("cats").innerHTML = Object.keys(cats).sort().map(k =>
+    `<button aria-pressed="${cat === k}" data-c="${esc(k)}"><span>${esc(k)}</span><span class="n">${cats[k]}</span></button>`).join("");
+  $("views").querySelectorAll("button").forEach(b => b.onclick = () => { view = b.dataset.v; cat = ""; render(); });
+  $("cats").querySelectorAll("button").forEach(b => b.onclick = () => { view = "all"; cat = b.dataset.c; render(); });
+}
+
+function renderList() {
+  const ps = filtered();
+  const title = cat || VIEWS.find(v => v[0] === view)[1];
+  $("viewTitle").textContent = title;
+  const n = S.projects.filter(p => p.status !== "archived").length, a = counts().attention;
+  $("viewSub").textContent = S.scanning && !S.scanned_at ? "Looking through your folders..."
+    : `${n} project${n === 1 ? "" : "s"}, ${a ? a + " with work that isn't on GitHub" : "all in sync with GitHub"}`;
+  if (!ps.length) {
+    const msg = view === "attention" && !cat && !$("q").value
+      ? `<h2>Everything is in sync</h2><p>No uncommitted, unpushed or unpublished work anywhere.</p>`
+      : `<h2>Nothing here</h2><p>${$("q").value ? "No project matches your search." : "No projects in this view."}</p>`;
+    $("list").innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+  $("list").innerHTML = ps.map(p => `
+    <button class="row ${p.status === "archived" ? "archived" : ""}" data-id="${esc(p.id)}" aria-current="${selected === p.id}">
+      ${pips(p.priority)}
+      <div style="min-width:0">
+        <div class="name"><span>${esc(p.name)}</span>${p.category ? `<span class="tag">${esc(p.category)}</span>` : ""}
+          ${p.status !== "active" && p.status !== "archived" ? `<span class="tag">${esc(p.status)}</span>` : ""}
+          ${p.busy ? `<span class="spinner" title="Working"></span>` : ""}</div>
+        <div class="next">${esc(p.next || p.last_msg || "No next step written yet")}</div>
+      </div>
+      ${syncLine(p)}
+      <div class="when ${p.stale ? "stale" : ""}" title="${p.stale ? "Not touched in a while" : "Last change"}">${esc(ago(p.touched))}</div>
+    </button>`).join("");
+  $("list").querySelectorAll(".row").forEach(r => r.onclick = () => openDrawer(r.dataset.id));
+}
+
+function renderGhOnly() {
+  const show = S.signed_in && S.only_github.length && (view === "all" || view === "nogit") && !cat;
+  $("ghonly").classList.toggle("hidden", !show);
+  if (!show) return;
+  $("ghlist").innerHTML = S.only_github.map(r => `<div class="ghrow">
+      <b>${esc(r.full.split("/")[1])}</b><span class="tag">${r.private ? "Private" : "Public"}</span>
+      <span class="next">${esc(r.desc)}</span><span class="spacer"></span>
+      <button class="btn small" data-clone="${esc(r.full)}">Clone here</button></div>`).join("");
+  $("ghlist").querySelectorAll("[data-clone]").forEach(b => b.onclick = async () => {
+    b.disabled = true; b.innerHTML = `<span class="spinner"></span> Cloning`;
+    await act({op: "clone", repo: b.dataset.clone}); load();
+  });
+}
+
+function render() {
+  renderWho();
+  try { setupDone = setupDone || localStorage.getItem("pc-setup") === "1"; } catch (e) {}
+  const inSetup = S.needs_setup || !setupDone;
+  if (inSetup && !S.needs_setup && S.signed_in) setupDone = true;
+  const showSetup = S.needs_setup || (!setupDone && !S.signed_in);
+  $("setup").classList.toggle("hidden", !showSetup);
+  $("app").classList.toggle("hidden", showSetup);
+  if (showSetup) return renderSetup();
+  renderRail(); renderList(); renderGhOnly();
+  if (selected) renderDrawer();
+}
+
+/* ---------------- details drawer ---------------- */
+function cur() { return S.projects.find(p => p.id === selected); }
+
+function openDrawer(id) {
+  selected = id; renderDrawer(); renderList();
+  const d = $("drawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false");
+  setTimeout(() => d.querySelector("input,button")?.focus(), 50);
+}
+function closeDrawer() {
+  selected = null; const d = $("drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); renderList();
+}
+
+function stateLines(p) {
+  const f = Object.fromEntries(p.flags.map(x => [x[0], x[1]]));
+  const L = [];
+  if (f.missing) L.push(["", "The folder isn't there any more. It may have been moved or deleted."]);
+  if (f.changes) L.push(["", f.changes + " file changes on this computer that aren't saved to git yet."]);
+  if (f.unpushed) L.push(["", f.unpushed.replace(" not pushed", "") + " commits that GitHub doesn't have yet."]);
+  if (f.behind) L.push(["", "GitHub has " + f.behind.replace(" behind GitHub", "") + " commits this computer doesn't."]);
+  if (f.nogit) L.push(["", p.git ? "This is a git repo, but it isn't connected to GitHub." : "This folder isn't on GitHub yet."]);
+  if (f.gone) L.push(["", "The linked repo wasn't found in your GitHub account."]);
+  if (!L.length) L.push(["", p.needs_repo === false && !p.git ? "Kept on this computer only." : "Everything here is on GitHub."]);
+  if (p.last_commit) L.push(["", `Last commit ${ago(p.last_commit)}: "${p.last_msg}"`]);
+  return L.map(l => `<div class="line"><span>${esc(l[1])}</span></div>`).join("");
+}
+
+function renderDrawer() {
+  const p = cur(); if (!p) return closeDrawer();
+  const has = k => p.flags.some(f => f[0] === k);
+  const cats = [...new Set([...(S.settings.categories || []), ...(p.category ? [p.category] : [])])];
+  const canPublish = !p.repo && p.needs_repo !== false && !has("missing");
+  const signedHint = S.signed_in ? "" : `<p style="color:var(--muted);margin:10px 0 0">Sign in to GitHub to publish, push and sync tasks.</p>`;
+  $("drawer").innerHTML = `
+    <div class="dhead">
+      <div class="top">
+        <input class="title" id="dName" value="${esc(p.name)}" aria-label="Project name">
+        <button class="btn quiet" id="dClose" aria-label="Close details">Close</button>
+      </div>
+      <div class="path">${esc(p.path)}</div>
+      ${p.repo ? `<div class="path"><a href="${esc(p.repo_url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>${p.private === null ? "" : p.private ? " (private)" : " (public)"}</div>` : ""}
+    </div>
+    <div class="dbody">
+      <div class="sect">
+        <h3>Where it stands</h3>
+        <div class="state">${stateLines(p)}</div>
+        <div class="actions">
+          ${p.busy ? `<span><span class="spinner"></span> Working...</span>` : `
+          ${has("changes") || has("unpushed") ? `<button class="btn primary" data-do="commit">${has("changes") ? "Commit & push" : "Push"}</button>` : ""}
+          ${has("behind") ? `<button class="btn primary" data-do="pull">Pull from GitHub</button>` : ""}
+          ${canPublish ? `<button class="btn primary" data-do="publish">Publish to GitHub</button>` : ""}
+          ${p.git && p.repo ? `<button class="btn" data-do="fetch">Check GitHub for changes</button>` : ""}
+          ${S.demo ? "" : `<button class="btn" data-do="open">Open folder</button>`}`}
+        </div>
+        ${signedHint}
+      </div>
+      <div class="sect">
+        <h3>Next move</h3>
+        <textarea id="dNext" rows="2" placeholder="What's the very next thing to do?">${esc(p.next)}</textarea>
+      </div>
+      <div class="sect">
+        <h3>Tasks</h3>
+        <ul class="tasks">${(p.tasks || []).map(t => `<li class="${t.done ? "done" : ""}">
+            <input type="checkbox" ${t.done ? "checked" : ""} data-t="${esc(t.id)}" aria-label="Done">
+            <span>${esc(t.text)}</span>${t.issue ? `<span class="issue">#${t.issue}</span>` : ""}
+            <button class="x" data-del="${esc(t.id)}" aria-label="Delete task">&times;</button></li>`).join("")
+          || `<li style="color:var(--muted)">No tasks yet.</li>`}</ul>
+        <div class="addtask"><input id="newTask" placeholder="Add a task" aria-label="New task"><button class="btn" id="addTask">Add</button></div>
+        ${p.repo && S.signed_in ? `<div style="margin-top:10px"><button class="btn small" data-do="sync">Sync with GitHub issues</button></div>` : ""}
+      </div>
+      <div class="sect">
+        <h3>Details</h3>
+        <div class="field"><label>Priority</label><div class="prio">${[1,2,3,4,5].map(i =>
+          `<button aria-pressed="${p.priority === i}" data-p="${i}" title="${i === 5 ? "Highest" : i === 1 ? "Lowest" : ""}">${i}</button>`).join("")}</div></div>
+        <div class="field"><label for="dCat">Type</label><select id="dCat"><option value="">None</option>${cats.map(c =>
+          `<option ${c === p.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field"><label for="dStatus">Status</label><select id="dStatus">${["active","paused","shipped","archived"].map(s =>
+          `<option value="${s}" ${s === p.status ? "selected" : ""}>${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select></div>
+        <div class="field"><label>Needs a GitHub repo</label><div class="seg">
+          <button aria-pressed="${p.needs_repo === true}" data-r="1">Yes</button>
+          <button aria-pressed="${p.needs_repo === false}" data-r="0">No</button>
+          <button aria-pressed="${p.needs_repo === null}" data-r="">Not decided</button></div></div>
+        ${!p.repo ? `<div class="field"><label for="dRepo">Link a repo</label><input id="dRepo" placeholder="owner/name"></div>` : ""}
+      </div>
+      <div class="sect">
+        <h3>Notes</h3>
+        <textarea id="dNotes" rows="4" placeholder="Anything worth remembering about this project">${esc(p.notes)}</textarea>
+      </div>
+    </div>`;
+  const up = (fields) => act({op: "update", id: p.id, fields}, true).then(r => { if (!r.ok) toast(r.msg, true); load(); });
+  $("dClose").onclick = closeDrawer;
+  $("dName").onchange = e => up({name: e.target.value});
+  $("dNext").onchange = e => up({next: e.target.value});
+  $("dNotes").onchange = e => up({notes: e.target.value});
+  $("dCat").onchange = e => up({category: e.target.value});
+  $("dStatus").onchange = e => up({status: e.target.value});
+  if ($("dRepo")) $("dRepo").onchange = e => up({repo: e.target.value.trim()});
+  $("drawer").querySelectorAll("[data-p]").forEach(b => b.onclick = () => up({priority: +b.dataset.p}));
+  $("drawer").querySelectorAll("[data-r]").forEach(b => b.onclick = () => up({needs_repo: b.dataset.r === "" ? null : b.dataset.r === "1"}));
+  $("drawer").querySelectorAll("[data-t]").forEach(c => c.onchange = () => act({op: "task_toggle", id: p.id, task: c.dataset.t}, true).then(load));
+  $("drawer").querySelectorAll("[data-del]").forEach(b => b.onclick = () => act({op: "task_delete", id: p.id, task: b.dataset.del}, true).then(load));
+  const add = () => { const v = $("newTask").value.trim(); if (!v) return;
+    act({op: "task_add", id: p.id, text: v}, true).then(() => { load().then(() => $("newTask")?.focus()); }); };
+  $("addTask").onclick = add;
+  $("newTask").onkeydown = e => { if (e.key === "Enter") add(); };
+  $("drawer").querySelectorAll("[data-do]").forEach(b => b.onclick = () => doAction(p, b.dataset.do));
+}
+
+async function doAction(p, what) {
+  if (what === "open") return act({op: "open_folder", id: p.id}, true);
+  if (what === "commit") return commitDialog(p);
+  if (what === "publish") return publishDialog(p);
+  const op = {pull: "pull", fetch: "fetch", sync: "sync_issues"}[what];
+  toast(what === "sync" ? "Syncing tasks with GitHub issues..." : "Talking to GitHub...");
+  await act({op, id: p.id}); load();
+}
+
+/* ---------------- the safety check + commit / publish ---------------- */
+function checkBox(pv) {
+  if (!pv.ok) return `<div class="check bad">${esc(pv.msg)}</div>`;
+  const size = pv.bytes > 1e6 ? (pv.bytes / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(pv.bytes / 1e3)) + " KB";
+  let h = "";
+  if (pv.blocked) {
+    h += `<div class="check bad"><b>These files shouldn't go to GitHub.</b>
+      <ul>${pv.secrets.map(s => `<li>${esc(s[0])}: ${esc(s[1])}</li>`).join("")}
+          ${pv.huge.map(s => `<li>${esc(s[0])}: ${s[1]} MB, over GitHub's 100 MB limit</li>`).join("")}</ul>
+      <div style="margin-top:10px"><button class="btn small" id="ignoreFlagged">Keep them off GitHub (add to .gitignore)</button></div></div>`;
+  } else {
+    h += `<div class="check good">Checked ${pv.count} file${pv.count === 1 ? "" : "s"} (${size}). No passwords, keys or oversized files found.</div>`;
+  }
+  if (pv.big.length) h += `<div class="check bad" style="background:var(--amber-soft);color:var(--warn-ink)">Large files: ${pv.big.map(b => esc(b[0]) + " (" + b[1] + " MB)").join(", ")}</div>`;
+  if (pv.gitignore_new) h += `<p style="color:var(--muted);font-size:14px;margin:6px 0">A standard .gitignore will be added so secrets, logs and caches stay off GitHub.</p>`;
+  if (pv.files && pv.files.length) h += `<details><summary style="cursor:pointer;color:var(--muted);font-size:14px">See the files</summary><div class="files">${pv.files.map(esc).join("<br>")}</div></details>`;
+  return h;
+}
+
+async function runCheck(p, slot, onReady) {
+  $(slot).innerHTML = `<p><span class="spinner"></span> Checking files for passwords and keys...</p>`;
+  const pv = await act({op: "preview", id: p.id}, true);
+  $(slot).innerHTML = checkBox(pv);
+  if ($("ignoreFlagged")) $("ignoreFlagged").onclick = async () => {
+    const paths = [...pv.secrets.map(s => s[0]), ...pv.huge.map(s => s[0])];
+    const r = await act({op: "ignore", id: p.id, paths});
+    if (r.preview) { $(slot).innerHTML = checkBox(r.preview); onReady(r.preview); }
+  };
+  onReady(pv);
+}
+
+function commitDialog(p) {
+  const pushOnly = !p.flags.some(f => f[0] === "changes");
+  showModal(`<h2>${pushOnly ? "Push to GitHub" : "Commit & push"}</h2>
+    <p>${pushOnly ? "Send the commits on this computer up to GitHub." : "Save every change in this folder as one commit, then send it to GitHub."}</p>
+    ${pushOnly ? "" : `<div class="field" style="grid-template-columns:1fr"><input id="cMsg" placeholder="What changed? (commit message)" aria-label="Commit message"></div>`}
+    <div id="cCheck"></div>
+    <div class="foot"><button class="btn" id="cCancel">Cancel</button><button class="btn primary" id="cGo" disabled>${pushOnly ? "Push" : "Commit & push"}</button></div>`);
+  $("cCancel").onclick = closeModal;
+  runCheck(p, "cCheck", pv => { $("cGo").disabled = !pv.ok || pv.blocked; });
+  $("cGo").onclick = async () => {
+    $("cGo").disabled = true; $("cGo").innerHTML = `<span class="spinner"></span> Working`;
+    const r = await act({op: "commit_push", id: p.id, message: $("cMsg") ? $("cMsg").value : ""});
+    if (r.ok) closeModal(); else { $("cGo").disabled = false; $("cGo").textContent = "Try again"; if (r.preview) $("cCheck").innerHTML = checkBox(r.preview); }
+    load();
+  };
+}
+
+function publishDialog(p) {
+  if (!S.signed_in) return toast("Sign in to GitHub first.", true);
+  const name = p.name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "") || "project";
+  showModal(`<h2>Publish to GitHub</h2>
+    <p>Creates a new repo in ${esc(S.user.login)}'s account and uploads this folder.</p>
+    <div class="field"><label for="pName">Repo name</label><input id="pName" value="${esc(name)}"></div>
+    <div class="field"><label>Who can see it</label><div class="seg">
+      <button aria-pressed="true" data-vis="private">Only me</button><button aria-pressed="false" data-vis="public">Everyone</button></div></div>
+    <div class="field"><label for="pDesc">Description</label><input id="pDesc" value="${esc(p.next)}" placeholder="Optional"></div>
+    <div id="pCheck"></div>
+    <div class="foot"><button class="btn" id="pCancel">Cancel</button><button class="btn primary" id="pGo" disabled>Publish</button></div>`);
+  let priv = true;
+  document.querySelectorAll("[data-vis]").forEach(b => b.onclick = () => {
+    priv = b.dataset.vis === "private";
+    document.querySelectorAll("[data-vis]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  });
+  $("pCancel").onclick = closeModal;
+  runCheck(p, "pCheck", pv => { $("pGo").disabled = !pv.ok || pv.blocked; });
+  $("pGo").onclick = async () => {
+    $("pGo").disabled = true; $("pGo").innerHTML = `<span class="spinner"></span> Publishing`;
+    const r = await act({op: "publish", id: p.id, name: $("pName").value.trim(), private: priv, description: $("pDesc").value});
+    if (r.ok) closeModal(); else { $("pGo").disabled = false; $("pGo").textContent = "Try again"; if (r.preview) $("pCheck").innerHTML = checkBox(r.preview); }
+    load();
+  };
+}
+
+/* ---------------- settings ---------------- */
+function settingsDialog() {
+  const s = S.settings;
+  showModal(`<h2>Settings</h2>
+    <p>Each folder inside your projects folders shows up as a project. Put one folder per line.</p>
+    <div class="field" style="grid-template-columns:1fr"><label for="sRoots">Projects folders</label>
+      <textarea id="sRoots" rows="3">${esc(s.roots.join("\n"))}</textarea></div>
+    <div class="field" style="grid-template-columns:1fr"><label for="sSkip">Folder names to leave out</label>
+      <input id="sSkip" value="${esc(s.skip.join(", "))}"></div>
+    <div class="field" style="grid-template-columns:1fr"><label for="sClone">Clone new repos into</label>
+      <input id="sClone" value="${esc(s.clone_into)}" placeholder="${esc(s.roots[0] || "")}"></div>
+    <div class="field" style="grid-template-columns:1fr"><label for="sCats">Project types</label>
+      <input id="sCats" value="${esc(s.categories.join(", "))}"></div>
+    <div class="field"><label for="sStale">Gone quiet after</label><div><input id="sStale" type="number" min="1" value="${s.stale_days}" style="width:90px"> days</div></div>
+    <div class="foot"><button class="btn" id="sCancel">Cancel</button><button class="btn primary" id="sSave">Save</button></div>`);
+  $("sCancel").onclick = closeModal;
+  $("sSave").onclick = async () => {
+    const split = (v, sep) => v.split(sep).map(x => x.trim()).filter(Boolean);
+    const r = await act({op: "settings", roots: split($("sRoots").value, "\n"), skip: split($("sSkip").value, ","),
+      clone_into: $("sClone").value.trim(), categories: split($("sCats").value, ","), stale_days: +$("sStale").value || 30});
+    if (r.ok) { closeModal(); load(); }
+  };
+}
+
+/* ---------------- modal plumbing ---------------- */
+let lastFocus = null;
+function showModal(html) {
+  lastFocus = document.activeElement;
+  $("modal").innerHTML = `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("modal").querySelector(".scrim").onclick = e => { if (e.target.classList.contains("scrim")) closeModal(); };
+  setTimeout(() => $("modal").querySelector("input,button:not([disabled])")?.focus(), 30);
+}
+function closeModal() { $("modal").innerHTML = ""; lastFocus?.focus?.(); }
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("modal").innerHTML) closeModal(); else if (selected) closeDrawer();
+});
+
+$("q").oninput = () => renderList();
+$("sort").onchange = () => renderList();
+$("rescan").onclick = async () => { await act({op: "rescan"}); load(); };
+$("openSettings").onclick = () => S && settingsDialog();
+function showTheme() {
+  const light = document.documentElement.dataset.theme === "light";
+  $("theme").textContent = light ? "Dark" : "Light";
+  $("theme").setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+}
+$("theme").onclick = () => {
+  const light = document.documentElement.dataset.theme !== "light";
+  if (light) document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("pc-theme", light ? "light" : "dark"); } catch (e) {}
+  showTheme();
+};
+showTheme();
+load();
+</script>
+</body>
+</html>

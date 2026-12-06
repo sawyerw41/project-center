@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-center"
+version = "0.1.0"
+description = "See every project on your computer, and how it lines up with GitHub, in one place."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Sawyer Wright"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+project-center = "projectcenter.__main__:main"
+
+[tool.setuptools]
+packages = ["projectcenter"]
+
+[tool.setuptools.package-data]
+projectcenter = ["static/*.html"]
