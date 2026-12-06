@@ -18,7 +18,7 @@ import urllib.request
 
 from . import __version__, config
 
-SCOPES = "repo"          # create repos, push, and read and write issues, private repos included
+SCOPES = "repo workflow"  # create repos, push (including GitHub Actions files), read and write issues
 UA = f"ProjectCenter/{__version__}"
 
 _lock = threading.RLock()

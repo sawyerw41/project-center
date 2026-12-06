@@ -76,8 +76,8 @@ It needs a GitHub OAuth app, registered once by whoever distributes the copy:
 The client ID isn't a secret, because GitHub shows it to everyone who signs in, so it's safe to commit.
 Don't create or commit a client *secret*, because device flow doesn't need one.
 
-Project Center asks for the `repo` scope, which lets it create repos, push, and read and write issues,
-including in private repos. You can revoke access at any time under
+Project Center asks for the `repo` and `workflow` scopes. They let it create repos, push (including GitHub
+Actions files in `.github/workflows`), and read and write issues, including in private repos. You can revoke access at any time under
 **GitHub > Settings > Applications > Authorized OAuth Apps**.
 
 ## Where your data lives
