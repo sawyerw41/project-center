@@ -28,7 +28,7 @@ or keys are about to be uploaded.
 
 ## Try it
 
-You need [Python 3.9 or newer](https://www.python.org/downloads/) and [git](https://git-scm.com/downloads).
+You need [Python 3.10 or newer](https://www.python.org/downloads/) and [git](https://git-scm.com/downloads).
 There are no other dependencies.
 
 ```

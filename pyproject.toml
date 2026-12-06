@@ -9,7 +9,7 @@ description = "See every project on your computer, and how it lines up with GitH
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Sawyer Wright"}]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
